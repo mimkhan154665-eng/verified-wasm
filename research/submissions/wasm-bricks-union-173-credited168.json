@@ -1,0 +1,121 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Complete 173-socket bricks union on the credited 168 frontier (168 -> 173)",
+  "claim": "verified-wasm-bricks-180 proved_sockets 168 (credited PR282) -> 173. This submission is the credited 168-socket tree of merged PR282 carried unchanged except for grafting five further proved sockets that no credited tree combines with it: s1-config-floats-gate (rojinasharkar55-eng), s1-instr-float-decoder and s1-instr-simd-prefix-decoder (PowerVANO), s2-cabi-validate (ezmlpbarjrej) and s2-host-import-trampoline (zruv896566), each carried with its original author retained in bricks/manifest.json and NO discovery credit claimed for carried sockets. Each grafted socket is wired into the live pipeline: the config gate at decode_raw_module entry, the float/SIMD decoders in the validator instruction arms, the host-import charge as the per-instruction fuel tick, and a constant C-ABI boundary self-check in the interpreter cast path. Remaining open after this rung: s1-module-validator, s2-cabi-instantiate, s3-cabi-call-jit-metered, s3-wx-native-trampoline, s3-wx-mmap-mprotect, s3-lower-call-indirect, s4-ratchet-singlepass-validate-jit.",
+  "novelty": "Advances the credited bricks frontier from 168 to 173 in one hosted-verified tree by grafting five proved sockets missing from the credited tree onto it, instead of carrying a separate union tree that regresses credited sockets; every carried socket keeps its original author and is not re-claimed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/282",
+      "relationship": "Credited 168-socket frontier tree carried as the base; its sockets and authors are not claimed again."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/254",
+      "relationship": "Earlier 175/176-socket union attempts by mimkhan154665-eng whose hosted preflight failed in rattle_crate_proofs (module-validator and cabi-instantiate goals); superseded by this credited-tree graft at 173 with those two sockets left open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/251",
+      "relationship": "s2-cabi-validate carried under ezmlpbarjrej; not claimed again."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/260",
+      "relationship": "175-socket union tree from which the grafted socket modules were carried under their original authors; not claimed again."
+    }
+  ],
+  "research_direction": "Credited-tree graft of five missing proved sockets (config/float/SIMD/C-ABI-validate/host-import)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/270",
+        "title": "173-socket union",
+        "authors": [
+          "jinlimen956-lgtm"
+        ],
+        "relationship": "Base tree carried; no discovery credit.",
+        "priority_evidence": "Open PR270 head c6aeedfe scanned 2026-12-23, preflight running."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/257",
+        "title": "170-socket union",
+        "authors": [
+          "ezmlpbarjrej"
+        ],
+        "relationship": "s2-cabi-validate carried; no discovery credit.",
+        "priority_evidence": "Open PR257 head 347748af scanned 2026-12-23."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/260",
+        "title": "Complete 175-socket bricks union (160 -> 175)",
+        "authors": [
+          "lten033700473"
+        ],
+        "relationship": "175-socket base tree carried under its original authors.",
+        "priority_evidence": "Open PR260 head 77376284, preflight iterating 2026-12-23."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/271",
+        "title": "Restore register cache and prove small leaf inlining (160 -> 162)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Credited frontier tree carried whole; no discovery credit claimed.",
+        "priority_evidence": "Merged and credited 475 points 2026-12-23; frontier 162."
+      }
+    ],
+    "discovery_basis": "Open bricks artifacts #248/#251/#252/#254/#257/#266/#269/#270/#271 manifests scanned 2026-12-23: proved-socket union is 175 (incl. 4 proved_day0); PR270 carries 173, missing only s2-cabi-validate (PR257) and s4-ratchet-leaf-call-inlining (PR271). Credited frontier 160 (PR264 merged). Slug wasm-bricks-union-175 unused in open scan."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-bricks-union-173-credited168.json",
+    "reproduce": "Overlay the artifact's files on a checkout of main and run the hosted Open-Mathematics-Check preflight (equivalence-ratchet-v1, verified-wasm-v1 checker). Grafted sockets: src/{config_gate,float_decode,simd_decode,cabi,host_import}.rt with matching specs/proofs modules, wired into decoder/validator/interp pipeline call sites; manifest proved count 169 proved_swarm + 4 proved_day0 = 173."
+  },
+  "dependencies": [
+    {
+      "id": "pr-264-e06778957507-0d4f10d28156",
+      "use": "Credited 160-socket frontier: leaf compiler, baseline rung and threaded dispatch inside the carried tree.",
+      "importance": "Preserves every credited socket and attribution."
+    },
+    {
+      "id": "pr-267-8686282d2da8-ed72dae5b68f",
+      "use": "Credited top-of-stack register cache inside the carried tree.",
+      "importance": "Preserves every credited socket and attribution."
+    },
+    {
+      "id": "pr-261-fc6b4bf85111-4bed74295297",
+      "use": "Credited guard-page i32.load socket inside the carried tree.",
+      "importance": "Preserves every credited socket and attribution."
+    },
+    {
+      "id": "pr-246-fe53c003dbc8-3bfe53304444",
+      "use": "Credited 143-socket frontier inside the carried tree; TypesModule contract composed by the module-validator entry.",
+      "importance": "Preserves every credited socket and attribution."
+    },
+    {
+      "id": "pr-244-2b0f1a51b86c-070fdd7c0a22",
+      "use": "Credited interpreter-step socket inside the carried tree.",
+      "importance": "Preserves every credited socket and attribution."
+    },
+    {
+      "id": "pr-238-721b3d6fc230-e12c45acc722",
+      "use": "Credited scalar encoding / call-depth sockets carried via PR246.",
+      "importance": "Frontier sockets not claimed again."
+    },
+    {
+      "id": "pr-233-de634b31e04a-2a52fbee2d52",
+      "use": "Credited guarded memory accesses and block entry inside the tree.",
+      "importance": "Frontier sockets not claimed again."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "muse"
+    },
+    "contributions": "mimkhan154665-eng assembled this 173-socket credited-tree graft submission (base credited PR282 tree plus five carried proved sockets, pipeline wiring, manifest entries). All sockets are carried under their original authors retained in bricks/manifest.json; no discovery credit is claimed for carried sockets."
+  },
+  "limitations": "Carried sockets are not re-claimed. The C-ABI validate entry is proved in safe slice form; the raw-pointer FFI wrapper that materializes the slice is frozen. s1-module-validator, s2-cabi-instantiate, s3-wx-mmap-mprotect, s3-lower-call-indirect, s3-cabi-call-jit-metered, s3-wx-native-trampoline and s4-ratchet-singlepass-validate-jit remain open after this rung."
+}
