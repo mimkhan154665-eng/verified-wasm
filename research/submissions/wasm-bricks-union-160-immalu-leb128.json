@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Immediate-ALU fusion lowering and batch LEB128 decoder on the complete 158-socket bricks union (154 -> 160)",
+  "claim": "verified-wasm-bricks-180 proved_sockets 154 (credited PR #256) -> 160. The complete distinct union of the credited 154-socket tree with the in-flight config-gate, float-decoder, SIMD-prefix-decoder and strength-division sockets (158 sockets, original authors retained in bricks/manifest.json, no discovery credit claimed for carried sockets) is carried whole. Two further sockets are proved by mimkhan154665-eng and wired into the live pipeline:\n- s4-ratchet-imm-alu-encoding: lower_fused_alu_imm32 fuses an i32.const immediate into the accumulator ALU instruction (add/sub/and/or/xor imm32) instead of materialising the constant first; the appended bytes are exactly the x86-64 imm32 encoding and decode as that instruction on the frozen x86 model. Wired into the JIT i32.const peephole path.\n- s4-ratchet-simd-leb128-decoder: decode_u32_leb_bmi2 gathers the five-byte window up front (zero-padding past the end, the scalar analogue of a masked SIMD load), derives the terminal index from the continuation bits, validates it against the bytes present and assembles the value at the selected width; MatchesSpecUleb32 ties the verdict to the frozen decode_uleb32 on the same bytes, including truncation and overlong/high-bit rejection. Wired into the validator's call_indirect index decoding.",
+  "novelty": "The credited 154-socket frontier and the in-flight 158-socket unions leave the immediate-ALU fusion and the batch LEB128 scan unproved: the JIT materialised every i32.const before its ALU operation and the validator decoded call_indirect indices with the byte-at-a-time decoder. This bundle gives each a contract anchored to the frozen specification (the x86 model imm32 instruction decode and the canonical decode_uleb32 equation) and makes the live JIT/validator call the proved functions, so the contracts govern the bytes actually emitted and decoded. It also joins the credited tree with the four distinct in-flight sockets into one 160-socket tree. The nearest prior work is credited PR #256 (154 sockets) and the unsigned in-flight unions #250/#251/#260 (158 sockets), whose carried sockets keep their original authors; no discovery credit is claimed for them.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/256",
+      "relationship": "Credited 154-socket frontier tree carried whole as the base."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/250",
+      "relationship": "Unsigned in-flight 158-socket union (config-gate/float/SIMD-prefix/strength-division delta) carried with original authors retained."
+    },
+    {
+      "reference": "https://www.w3.org/TR/wasm-core-2/",
+      "relationship": "ULEB128 encoding of u32 indices (section 5.2.2) the batch decoder matches."
+    }
+  ],
+  "research_direction": "Stage-4 speed-ratchet sockets (immediate-ALU fusion, batch LEB128) on the cumulative bricks frontier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/256",
+        "title": "Verify structured decoding, control transfers, metered host calls (154 sockets)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Credited 154-socket frontier tree carried whole; original authors retained.",
+        "priority_evidence": "Credited before this submission (merged 2026-12-23)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/250",
+        "title": "Config gate, float and SIMD-prefix decoders and strength-division magic on the 154-socket union (143 -> 158)",
+        "authors": [
+          "rojinasharkar55-eng"
+        ],
+        "relationship": "Unsigned in-flight union delta carried whole; original authors retained, no discovery credit claimed.",
+        "priority_evidence": "Open unsigned PR before this submission; sockets not yet credited."
+      }
+    ],
+    "discovery_basis": "s4-ratchet-imm-alu-encoding and s4-ratchet-simd-leb128-decoder were open_bounty in bricks/manifest.json in the credited #256 artifact and in every in-flight 158 union checked 23 Dec 2026; implementations here are independent."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-bricks-union-160-immalu-leb128.json",
+    "reproduce": "Overlay the artifact files on a checkout of main, then VERIFIED_WASM_CUMULATIVE_RATCHET=1 python3 verifier/verify_submission.py --mode full --metric-backend cachegrind --fuzz-count 10000, or pnp preflight PR_NUMBER --wait. New code: crates/verified_wasm_core/src/{imm_alu,leb_batch}.rt with specs/{ImmAlu,LebBatch}.antt and matching proofs/."
+  },
+  "dependencies": [
+    {
+      "id": "pr-238-721b3d6fc230-e12c45acc722",
+      "use": "Extend our 136-contract implementation, including BranchRoute for the restored label and DepthMachine for the argument and depth guard.",
+      "importance": "The selected continuation must agree with the live frame. Each linked call must see the guarded argument window."
+    },
+    {
+      "id": "pr-131-31ff8c2d3477-8ba020acaabe",
+      "use": "Integrate evgk's existing guard address emitter and seven AnTT modules from #131. Preserve evgk's authorship and royalty fields.",
+      "importance": "Guarded addressing retains the carry of the unsigned wasm32 index plus offset. This is an existing proof carried into the cumulative package."
+    },
+    {
+      "id": "pr-107-c1316b3eae68-8fb3e19cc637",
+      "use": "Apply mariyakho35-bot's InstrSeqAppend, SeqCheckCompose and CallTyping in StructuredCode, FunctionPieces and FunctionView.",
+      "importance": "The typing proof joins checked fragments into a frozen instruction sequence and discharges direct calls and conditional branches."
+    },
+    {
+      "id": "pr-104-4ef672e0eb1d-1f7e440d1234",
+      "use": "Use Lachesis44's MemByteCompose.zero_bytes_length in PageBytes.size_after, then apply that equation in PageGrow.",
+      "importance": "The newly visible bytes after successful growth must give exactly the new page length."
+    },
+    {
+      "id": "pr-158-cf44c6adbf30-386b374d1ba6",
+      "use": "Use disturbing's retained FloatNanBridge, X86FloatCompare, X86FloatFormats and X86FloatOperations in FpValue and FpEnvironment. Keep the upstream Rattle notices.",
+      "importance": "The five-instruction scalar traces must agree with the frozen arithmetic, comparison and canonical NaN rules in both precisions."
+    },
+    {
+      "id": "pr-8-2ceca27efe4d-c500f3fe97ae",
+      "use": "Apply brilliantnodes' StartSection.past to failed lookups in TableTyping, Indirect, TypedDispatch and HostCall.",
+      "importance": "Bounds checks must agree with absent indices in the projected lists of types, table entries and callback arguments."
+    },
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "Use akwayi20's LeImmProofs for prefix removal and little-endian fields in the linked branches, calls, selector and page proofs.",
+      "importance": "The model must fetch the immediate at its actual offset in the emitted code and recover the same word."
+    },
+    {
+      "id": "pr-203-764a5bf3b655-c15fbb0ec268",
+      "use": "Extend Mojtabaa09's two-word SIMD operand paths and retain both canonical floating-lane prerequisites and all 18 existing SIMD rows.",
+      "importance": "Packed conversions must read and return the entire vector in the established lane order across both engines."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "mimkhan154665-eng and Muse authored the two new sockets (s4-ratchet-imm-alu-encoding, s4-ratchet-simd-leb128-decoder): their .rt modules, spec predicates, proofs, manifest entries and pipeline wiring, and assembled the 160-socket union. All 158 carried sockets remain unchanged with original authors retained in bricks/manifest.json, for which no discovery credit is claimed."
+  },
+  "limitations": "The immediate-ALU fusion covers the accumulator imm32 forms for add/sub/and/or/xor; other ALU shapes keep the existing lowering. The batch LEB128 decoder is proved equal to the canonical decoder; no cycle-count measurement is claimed for either socket here."
+}
