@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Float and SIMD-prefix instruction decoders, SysV entry prologue and trap landing pads on the 143-socket frontier (143 -> 147)",
+  "claim": "verified-wasm-bricks-180 proved_sockets 143 (credited PR #246) -> 147. The complete 143-socket tree of credited PR #246 is carried whole with original authors retained in bricks/manifest.json and no discovery credit claimed for carried sockets. Four further sockets are proved by mimkhan154665-eng and wired into the live pipeline:\n- s1-instr-float-decoder: decode_float_opcode reads exactly the 0x43 f32.const (4 little-endian bytes) and 0x44 f64.const (8 bytes) forms into the live WasmInstr, refusing every other opcode and truncated immediates; ValidFloatOpcode ties the result to the frozen Instr.f32_const/f64_const. Wired into the validator's other_op path and the constant-expression decoder.\n- s1-instr-simd-prefix-decoder: decode_simd_opcode reads the ULEB128 sub-opcode after 0xFD and accepts exactly the eight frozen SimdOp binary vector instructions (v128.and/or/xor, i32x4.add/sub/mul, i64x2.add/sub), refusing all others; ValidSimdOpcode ties it to Instr.simd_binop. Wired as the validator's 0xFD fast path for those eight, other vector opcodes still go through check_simd unchanged.\n- s3-sysv-prologue-epilogue: emit_entry_prologue appends exactly push rbx; push rbp; mov rbx, rdi (53 55 48 89 FB) and is now the JIT entry trampoline prologue.\n- s3-trap-landing-pads: emit_trap_epilogues appends the six 15-byte per-function trap pads in trap-code order (mov eax, code; mov [rbx+CTX_OFF_TRAP_CODE], rax; xor eax, eax; ret), replacing the inline pads in compile_internal_func; pad offsets are base+15k and the abort pad and relocation patching are unchanged.",
+  "novelty": "The credited 143-socket frontier leaves the float-constant and SIMD-prefix instruction forms, the JIT entry prologue and trap pads, unproved: the validator handled 0x43/0x44 only inside the core instruction grammar and refused them in its first pass, the 0xFD path had no proved decoder for the frozen SIMD set, and the trampoline prologue and trap pads were uncontracted inline emission. This bundle gives each a contract anchored to the frozen specification (Instr.f32_const/f64_const, Instr.simd_binop over the eight SimdOp constructors, the x86 model byte sequences) and makes the live validator/JIT call the proved functions, so the contracts govern the bytes actually decoded and emitted. The nearest prior work is credited PR #246 (s1-instr-core-decoder, s1-typecheck-control-calls), whose tree is the base; it proves neither the float nor SIMD-prefix forms nor any Stage-3 emission. Closed unsigned single-socket attempts for some of these sockets exist in the public record; these implementations are written independently for the cumulative frontier types and wiring, and no discovery credit is claimed for carried sockets.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/246",
+      "relationship": "Credited record pr-246-fe53c003dbc8-3bfe53304444: the 143-socket frontier tree carried whole as the base."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/main/spec/src/Syntax.antt",
+      "relationship": "Frozen Instr.f32_const/f64_const/simd_binop and the eight SimdOp constructors the decoder predicates anchor to."
+    },
+    {
+      "reference": "https://www.w3.org/TR/wasm-core-2/",
+      "relationship": "Binary format of f32.const/f64.const and the 0xFD SIMD prefix (sections 5.4 and the SIMD proposal opcodes)."
+    }
+  ],
+  "research_direction": "Stage-1 instruction decoding and Stage-3 JIT entry/trap emission contracts on the cumulative bricks frontier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/246",
+        "title": "Prove from the bytes that import-free scalar modules accepted by the live validator pass validate_module and run as run_metered (2 new sockets)",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Credited 143-socket frontier tree carried whole; original authors retained.",
+        "priority_evidence": "Credited as pr-246-fe53c003dbc8-3bfe53304444 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/244",
+        "title": "Prove that a run of the live interpreter is the frozen run_metered, for validated scalar modules in flat form (s2-interp-step-engine)",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Ancestor tree inside the #246 union.",
+        "priority_evidence": "Credited as pr-244-2b0f1a51b86c-070fdd7c0a22 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/238",
+        "title": "Prove scalar x86 encoding, signed truncation, branch unwinding and direct call guards",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Ancestor tree inside the #246 union (float-int conversions, call-depth guard, SSE encoding).",
+        "priority_evidence": "Credited as pr-238-721b3d6fc230-e12c45acc722 before this submission."
+      }
+    ],
+    "discovery_basis": "The four sockets were open_bounty in bricks/manifest.json in the credited #246 artifact. The evidence index and open PR titles were searched on 23 Dec 2026; no credited entry proves any of the four. Unsigned closed/open attempts for some sockets are acknowledged in novelty; implementations here are independent."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-bricks-float-simd-sysv-trap-147.json",
+    "reproduce": "Overlay the artifact files on a checkout of main, then VERIFIED_WASM_CUMULATIVE_RATCHET=1 python3 verifier/verify_submission.py --mode full --metric-backend cachegrind --fuzz-count 10000, or pnp preflight PR_NUMBER --wait. New code: crates/verified_wasm_core/src/{float_decode,simd_decode,sysv_entry,trap_pads}.rt with specs/{FloatOpcode,SimdOpcode,SysvEntry,TrapPads}.antt and matching proofs/."
+  },
+  "dependencies": [
+    {
+      "id": "pr-246-fe53c003dbc8-3bfe53304444",
+      "use": "Base tree: the complete credited 143-socket overlay, including s1-instr-core-decoder that the float/SIMD decoders extend and the validator/JIT pipeline they wire into.",
+      "importance": "Without it the metric counts only this artifact's own bricks and cannot clear the frontier."
+    },
+    {
+      "id": "pr-244-2b0f1a51b86c-070fdd7c0a22",
+      "use": "Ancestor of the base tree (interpreter step engine and union packing).",
+      "importance": "Carried sockets and contracts reused through #246."
+    },
+    {
+      "id": "pr-238-721b3d6fc230-e12c45acc722",
+      "use": "Ancestor of the base tree merged into #246 (float-int conversions, call-depth guard lowering, SSE/AVX2 scalar encoding).",
+      "importance": "Carried sockets and contracts reused through #246."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "mimkhan154665-eng and Muse authored the four new sockets (s1-instr-float-decoder, s1-instr-simd-prefix-decoder, s3-sysv-prologue-epilogue, s3-trap-landing-pads): their .rt modules, spec predicates, proofs, manifest entries and pipeline wiring. All 143 carried sockets remain unchanged with original authors retained in bricks/manifest.json, for which no discovery credit is claimed."
+  },
+  "limitations": "The SIMD decoder covers exactly the eight frozen SimdOp binary instructions; every other 0xFD sub-opcode is refused by it and handled by the existing check_simd path. The float decoder covers only the f32.const/f64.const forms, not float arithmetic opcodes. The prologue contract is byte-exactness of the entry sequence, not a whole-trampoline simulation."
+}
